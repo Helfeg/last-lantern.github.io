@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Последний фонарь / Last Lantern</title>
+<style>
+html,body{margin:0;height:100%;background:#0B1026;overflow:hidden;color:#FFD866;
+  font-family:"Nunito","Varela Round",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+#ov.hide{display:none}
+.card{max-width:400px;width:100%;max-height:100%;overflow:auto;background:rgba(11,16,38,.84);
+  border:1px solid rgba(255,216,102,.28);border-radius:30px;padding:26px 22px;box-shadow:0 0 70px rgba(255,216,102,.14)}
+h1{margin:0;font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.05}
+h1 small{display:block;margin-top:6px;font-size:.42em;font-weight:600;opacity:.7}
+h2{margin:0 0 6px;font-size:clamp(24px,6.5vw,32px)}
+p{margin:10px 0;line-height:1.4;color:#f3e3b4}
+.dim{opacity:.65;font-size:14px}
+.big{font-size:44px;font-weight:800;margin:4px 0}
+ol{list-style:none;margin:10px auto;padding:0;max-width:220px}
+li{display:flex;justify-content:space-between;padding:5px 12px;border-radius:12px;color:#f3e3b4}
+li.me{background:rgba(255,216,102,.18);color:#FFD866}
+button{display:block;width:100%;margin-top:12px;padding:16px;font:700 20px inherit;font-family:inherit;
+  color:#0B1026;background:#FFD866;border:0;border-radius:20px;cursor:pointer;box-shadow:0 0 24px rgba(255,216,102,.35)}
+button.alt{background:transparent;color:#FFD866;border:2px solid rgba(255,216,102,.5);box-shadow:none}
+button:active{transform:scale(.97)}
+#lesson{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);pointer-events:none;width:min(90vw,460px);text-align:center;box-sizing:border-box;padding:14px 18px 17px;border-radius:20px;border:1px solid #ffd866aa;background:linear-gradient(125deg,#222944f7,#10162df5);box-shadow:0 10px 40px #0005,0 0 34px #ffd86614}
+#lesson[data-step="3"]{border-color:#c8abff}
+#lesson[data-step="3"] b{color:#d5bbff}
+#stage{font-size:13px;letter-spacing:.07em;color:#ffda76}
+#hint{font-weight:650;font-size:clamp(17px,2.4vmin,22px);margin:7px 0 0;line-height:1.28;color:#fff8e4}
+#stop,#sound{position:fixed;top:max(12px,env(safe-area-inset-top));width:auto;margin:0;padding:10px 13px;background:#10162de6;color:#ffdf8a;box-shadow:none;border:1px solid #ffd86659;font:600 13px system-ui;z-index:2}
+#sound{right:12px}
+#stop{left:12px}
+#stop[hidden]{display:none}
+#ov{padding:60px 12px 12px}
+.card{box-sizing:border-box}
+button{font-size:17px;font-weight:700}
+@media(max-height:540px){
+ #lesson{top:29%;padding:6px 12px;width:min(93vw,540px)}
+ #hint{font-size:15px;margin-top:3px}
+ #stage{font-size:11px}
+ #sound,#stop{top:5px;padding:7px 10px}
+ #ov{padding-top:46px}
+}
+#pauseButton{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));width:auto;margin:0;padding:10px 14px;border:1px solid #ffd86659;background:#10162de6;color:#ffdf8a;box-shadow:none;font:600 13px system-ui;z-index:2}
+#pauseButton[hidden],#exitGame[hidden]{display:none}
+#pause{box-sizing:border-box;width:min(92vw,390px);max-height:92dvh;overflow:auto;border:1px solid #ffd86660;border-radius:26px;background:#111a33;color:#ffe08a;padding:25px;box-shadow:0 12px 64px #0007}
+#pause::backdrop{background:#050a19aa;backdrop-filter:blur(4px)}
+#pause h2{text-align:center;margin-bottom:20px}
+#pause label{display:flex;justify-content:space-between;font-size:16px;color:#fff4d7}
+#pause output{font-variant-numeric:tabular-nums;color:#ffda76}
+#pause input{display:block;width:100%;margin:4px 0 15px;accent-color:#ffd866;cursor:pointer;height:30px}
+#stop{top:62px}
+@media(max-height:520px){
+ #pauseButton{top:5px;padding:7px 10px}
+ #pause{padding:14px 20px}
+ #pause h2{margin-bottom:8px}
+ #pause input{margin:0 0 4px;height:24px}
+ #pause button{margin-top:7px;padding:9px}
+ #stop{top:auto;bottom:4px}
+}
+#shop{box-sizing:border-box;width:min(880px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:22px;border-radius:26px;border:1px solid #48506a;background:linear-gradient(140deg,#192540,#0b1026 80%);color:#fff3d3;overflow:auto;scrollbar-width:thin}
+#shop::backdrop{background:#06091aed}
+#shop header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#shop h2,#shop h3{margin:0;color:#ffda76;font-size:clamp(20px,3vw,27px)}
+#collectionCount{font-size:14px;color:#c0c8db;white-space:nowrap}
+#closeShop{width:38px;height:38px;background:#ffffff0b;box-shadow:none;border:1px solid #ffffff30;color:white;padding:0;line-height:1;font-size:26px;margin:0 0 0 auto;flex-shrink:0}
+#shopBody{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+#shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#shop canvas{display:block;width:100%;height:auto;pointer-events:none}
+#shelf button{margin:0;padding:10px 4px;background:#0a1329a6;border:1px solid #ffffff21;color:#f3f5ff;box-shadow:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border-radius:17px;font-size:15px;line-height:1.2}
+#shelf button[aria-pressed=true]{border-color:var(--tone);background:#ffffff0a;box-shadow:inset 0 0 24px #ffffff08}
+#shelf button:hover{background:#ffffff10}
+#shelf small{font-weight:500;font-size:12px;color:#aab8d2}
+#shelf button[aria-pressed=true] small,#shop h3{color:var(--tone)}
+#details{padding:10px 18px 18px;text-align:center;background:#080e21b0;border-radius:19px;display:flex;flex-direction:column;align-items:center}
+#shop h3{font-size:21px}
+#ability{color:#e1e6f4;font-size:15px;flex:1}
+#requirement{font-size:13px;color:#b9c9e6}
+#meter{width:100%;height:8px;accent-color:var(--tone)}
+#equip{background:var(--tone);box-shadow:none;border-radius:14px;font-size:16px;padding:13px}
+#equip:disabled{background:#23314c;color:#ced5ea;cursor:default}
+#store{background:#ffd86616;color:#ffdf88;box-shadow:none;border:1px solid #ffd86654;padding:11px}
+#store small{display:block;color:#f1e4bb;font-weight:400;font-size:13px;margin-top:3px}
+.reward{animation:appear .5s ease-out;background:#ffda6617;color:#ffdf86;border-radius:15px;padding:10px;font-size:15px}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:700px){
+ #shop{padding:12px;border-radius:18px}
+ #shop header{gap:7px;margin-bottom:9px}
+ #shopBody{grid-template-columns:1fr;gap:10px}
+ #shelf{gap:5px}
+ #shelf button{font-size:12px;gap:2px;padding:6px 2px}
+ #shelf small{font-size:10px}
+ #shelf canvas{max-width:86px}
+ #shop #showcase{width:150px}
+ #details{padding:4px 12px 12px}
+ #details p{margin:5px 0}
+ #shop h3{font-size:18px}
+ #ability{font-size:14px}
+}
+@media(max-height:700px){.card button{padding:10px;margin-top:8px}.card{padding:14px}.card h1{font-size:29px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<section hidden id="lesson"><b id="stage"></b><p id="hint" aria-live="polite"></p></section>
+<button hidden id="stop">Завершить</button>
+<button id="sound" title="Переключить звук (M)"></button>
+<div id="ov"></div>
+<button id="pauseButton" aria-haspopup="dialog" title="Открыть меню (Esc)">☰ Меню</button>
+<dialog id="pause" aria-labelledby="pauseTitle">
+  <h2 id="pauseTitle">Пауза</h2>
+  <label for="music">Музыка <output id="musicValue" for="music"></output></label>
+  <input id="music" type="range" min="0" max="100" step="1">
+  <label for="effects">Звуковые эффекты <output id="effectsValue" for="effects"></output></label>
+  <input id="effects" type="range" min="0" max="100" step="1">
+  <button id="resume" autofocus>Продолжить</button>
+  <button id="exitGame" class="alt">В главное меню</button>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Магазин фонарей</h2><span id="collectionCount"></span><button id="closeShop" aria-label="Закрыть магазин">×</button></header>
+  <div id="shopBody">
+    <div id="shelf"></div>
+    <div id="details" aria-live="polite">
+      <canvas id="showcase" width="540" height="290"></canvas>
+      <h3 id="lampTitle"></h3><p id="ability"></p>
+      <p id="requirement"></p><progress id="meter" aria-label="Прогресс достижения"></progress>
+      <button id="equip"></button>
+    </div>
+  </div>
+  <p hidden id="storageProblem">Браузер заблокировал сохранение. Коллекция доступна до закрытия страницы.</p>
+</dialog>
+<script>
+'use strict';
+/* ============ CONFIG — все параметры баланса ============ */
+const CONFIG = {
+  duration: 180,          // секунд до рассвета
+  startLight: 18, maxLight: 100,
+  grace: 3.5, acceleration: 1.05, nightShrink: .64, lightPower: .78,
+  radiusScale: 1, adaptation: 1, helpThreshold: 35,
+  baseDecay: 1.5,         // базовое таяние света, ед./сек
+  decayPerTier: 0.12,     // прибавка к таянию за каждые tierSeconds (доля)
+  tierSeconds: 15,        // шаг роста сложности
+  fireflyGain: 2, goldGain: 7, shadowLoss: 20,   // изменение света
+  fireflyScore: 1, goldScore: 5,
+  spawnBase: 0.8, spawnMin: 0.3, spawnTierMul: 0.93, // интервал спавна
+  fallBase: 150, fallTierMul: 1.06,                  // скорость падения (px/с при высоте 700)
+  goldChance: 0.05, shadowMax: 0.5,
+  hours: [                // «часы» ночи: старт (с), название, шанс тени
+    { t: 0,   name: 'Полночь',            shadow: 0.18 },
+    { t: 60,  name: 'Глухая ночь',        shadow: 0.28 },
+    { t: 120, name: 'Предрассветный час', shadow: 0.40 }
+  ],
+  playerSpeed: 560,       // скорость с клавиатуры, px/с
+  radiusFrac: 0.62,       // максимальный радиус света от высоты экрана
+  radiusWFrac: 0.42,      // ...и от ширины экрана (на узких телефонах свет меньше)
+  spawnWidthRef: 600,     // на экранах уже этой ширины (px) объекты падают чаще — плотность как на ПК
+  catchR: 30,             // радиус «захвата» у фонаря
+  fadeInner: 0.85, fadeOuter: 1.15, farAlpha: 0.03, // видимость объектов вне света
+  topN: 5
+};
+const C = CONFIG;
+const FONT = '"Nunito","Varela Round",ui-rounded,"Segoe UI",system-ui,sans-serif';
+const COL = { night: '#0B1026', ground: '#1B2A4A', light: '#FFD866', gold: '#FF9F43', shadow: '#2A1A4A' };
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), ov = document.getElementById('ov');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+let W = 0, H = 0, S = 1, GY = 0, RMAX = 0;   // размеры, масштаб, линия земли, макс. радиус света
+
+/* ============ gameState ============ */
+const G = { mode: 'menu', t: 0, clock: 0, score: 0, endless: false, flash: 0, shake: 0,
+            hourIdx: -1, banner: null, dawn: 0, saved: null };
+const hourIndex = () => { let i = 0; C.hours.forEach((h, k) => { if (G.t >= h.t) i = k; }); return i; };
+const tier = () => Math.floor(G.t / C.tierSeconds);
+
+/* ============ Хранилище рекордов (localStorage) ============ */
+const Store = {
+  key: 'lastLantern.top5',
+  load() { try { const a = JSON.parse(localStorage.getItem(this.key) || '[]'); return Array.isArray(a) ? a.filter(Number.isFinite) : []; } catch (e) { return []; } },
+  add(score, replace) {   // replace — прежний результат этой же партии (при «Бесконечной ночи»)
+    let a = this.load();
+    if (replace != null) { const i = a.indexOf(replace); if (i >= 0) a.splice(i, 1); }
+    if (score > 0) a.push(score);
+    a.sort((x, y) => y - x); a = a.slice(0, C.topN);
+    try { localStorage.setItem(this.key, JSON.stringify(a)); } catch (e) {}
+    return a;
+  }
+};
+
+const lamps = [
+  {name:'Старый фонарь', color:'#ffd866', power:'Тёплый свет и обычный расход. Доступен с начала игры.'},
+  {name:'Призрачный свет', color:'#69e6ff', stat:'best', goal:200, task:'Рекорд в любой ночи', power:'Каждые 15 секунд световая волна на 3 секунды проявляет всех призраков.'},
+  {name:'Северное сияние', color:'#fcabef', stat:'dawn', goal:1, task:'Дожить до рассвета', power:'Один раз за ночь возвращает 15 единиц света, когда фонарь гаснет.'},
+  {name:'Лесной дух', color:'#70f5a3', stat:'flies', goal:500, task:'Собрать светлячков за все игры', power:'Обычные и золотые светлячки восстанавливают на 10% больше света.'},
+  {name:'Багровое пламя', color:'#ff8062', stat:'clean', goal:60, task:'Секунд подряд без касания тени', power:'При касании призрака фонарь теряет на 20% меньше света.'},
+  {name:'Сердце ночи', color:'#be95ff', stat:'infinite', goal:500, task:'Очки за одну бесконечную ночь', power:'Свет угасает на 10% медленнее, в том числе при долгом перерыве между поимками.'}
+];
+const collectionKey = 'lastLantern.collection.1';
+const progress = {best:0,dawn:0,flies:0,clean:0,infinite:0,selected:0};
+let persistent = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(collectionKey));
+  for (const key of Object.keys(progress)) {
+    if (Number.isSafeInteger(saved?.[key]) && saved[key] >= 0) progress[key] = saved[key];
+  }
+} catch { persistent = false; }
+progress.best = Math.max(progress.best, ...Store.load());
+function unlocked(id) {
+  const item = lamps[id];
+  return id === 0 || (item && progress[item.stat] >= item.goal);
+}
+if (!unlocked(progress.selected)) progress.selected = 0;
+function saveCollection() {
+  try { localStorage.setItem(collectionKey, JSON.stringify(progress)); }
+  catch { persistent = false; }
+}
+function record(stat,value) {
+  if (value <= progress[stat]) return;
+  const item = lamps.find(lamp => lamp.stat === stat);
+  if (progress[stat] < item.goal && value >= item.goal) {
+    G.rewards.push(item.name);
+    Sound.chord([660,880,1320]);
+  }
+  progress[stat] = value;
+  saveCollection();
+}
+function rewardNotice() {
+  if (!G.rewards?.length) return '';
+  const names = G.rewards.splice(0).join(' · ');
+  return '<p class="reward">Открыто в магазине<br><strong>'+names+'</strong></p>';
+}
+function activeLamp() {
+  return G.mode === 'lesson' || G.mode === 'lessonEnd' ? 0 : progress.selected;
+}
+function lampTone(id,alpha=1,offset=0) {
+  if (id===2) return 'hsla('+((G.clock*42+offset+165)%360)+',95%,72%,'+alpha+')';
+  return lamps[id].color+Math.round(255*alpha).toString(16).padStart(2,'0');
+}
+function revealing() {
+  return G.mode==='play' && activeLamp()===1 && G.t>=15 && G.t%15<3;
+}
+function lampArt(c,id,x,y,scale) {
+  const t=G.clock, color=lampTone(id), metal='#171b39', brass='#ffdb83';
+  c.save();
+  c.translate(x,y);
+  c.scale(scale,scale);
+  c.lineJoin='round';
+  c.lineCap='round';
+  function oval(x,y,rx,ry,fill,stroke,angle=0,width=1) {
+    c.beginPath(); c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+    if (fill) { c.fillStyle=fill; c.fill(); }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width; c.stroke(); }
+  }
+  function shape(path,fill,stroke,width=1) {
+    const outline=new Path2D(path);
+    if (fill) { c.fillStyle=fill; c.fill(outline); }
+    if (stroke) { c.strokeStyle=stroke; c.lineWidth=width; c.stroke(outline); }
+  }
+  function star(x,y,r,fill) {
+    c.save(); c.translate(x,y); c.scale(r,r);
+    shape('M0 -1 L.2 -.2 1 0 .2 .2 0 1 -.2 .2 -1 0 -.2 -.2Z',fill);
+    c.restore();
+  }
+  const halo=c.createRadialGradient(0,0,0,0,0,13.4);
+  halo.addColorStop(0,lampTone(id,.83)); halo.addColorStop(1,lampTone(id,0));
+  oval(0,0,13.4,13.4,halo);
+  // Контур стекла, крышки и поддона для каждого корпуса.
+  const trim=['#edb75c','#a0e9ff','#ffdb83','#b5df8b','#ed9062','#d3baff'][id];
+  const body=['#392734','#102a48','#57364a','#193f39','#321f2a','#291e51'][id];
+  const glass=[
+    'M-5 -4H5L4.5 6H-4.5Z',
+    'M-5 -4H5L6 0 4.5 6H-4.5L-6 0Z',
+    'M-5 -4H5Q8 1 4 6H-4Q-8 1 -5 -4Z',
+    'M-4.6 -4H4.6Q7.8 2 3.8 6H-3.8Q-7.8 2 -4.6 -4Z',
+    'M-5.8 -4H5.8L4.4 6H-4.4Z',
+    'M-4.5 -4H4.5C8 0 7 3 4 6H-4C-7 3 -8 0 -4.5 -4Z'
+  ][id];
+  const roof=[
+    'M-6.4 -4L-5 -5 -2 -7H2L5 -5 6.4 -4Z',
+    'M-7 -4L-5 -6 -2.5 -6 -1 -8H1L2.5 -6H5L7 -4Z',
+    'M-7 -4Q-3 -5 -2 -7L0 -8.7 2 -7Q3 -5 7 -4Z',
+    'M-6.8 -4Q-5 -7 0 -8Q5 -7 6.8 -4L3.5 -3 0 -4 -3.5 -3Z',
+    'M-7 -4L-6 -5.7 -3.2 -6 -2.8 -8H2.8L3.2 -6 6 -5.7 7 -4Z',
+    'M-6.5 -4Q-5 -7 -1.5 -7L0 -8.5 1.5 -7Q5 -7 6.5 -4Z'
+  ][id];
+  const handle='M-4.7 -4.7C-6 -14.5 6 -14.5 4.7 -4.7';
+  shape(handle,null,metal,1.9);
+  shape(handle,null,trim,.84);
+  const pane=c.createRadialGradient(0,1,0,0,1,7);
+  pane.addColorStop(0,id===0?'#ffe9a7':lampTone(id,.88));
+  pane.addColorStop(.8,body);
+  pane.addColorStop(1,metal);
+  shape(glass,pane);
+  c.save();
+  c.clip(new Path2D(glass));
+  c.translate(0,1);
+  if(id===0) {
+    oval(0,1,1.9,2.7+.35*Math.sin(7*t),'#fffae5');
+    shape('M-2.7 4L-2 2H2L2.7 4Z',body,trim,.5);
+  } else if(id===1) {
+    c.translate(0,.35*Math.sin(3*t));
+    shape('M0 -4L3.1 -.35 0 4 -3.1 -.35Z','#52ddff','#eaffff',.5);
+    shape('M0 -4L0 .3 -3.1 -.35Z','#fff');
+    shape('M0 .3L3.1 -.35 0 4Z','#1669cb');
+    shape('M-3.1 -.35L0 .3 3.1 -.35',null,'#f1ffff',.32);
+  } else if(id===2) {
+    const jewel=c.createLinearGradient(-3,-3,3,3);
+    for(let i=0;i<=4;i++) jewel.addColorStop(i/4,lampTone(id,1,55*i));
+    shape('M-3.5 -1L-2 -3.5H2L3.5 -1 0 4Z',jewel,'#fffae5',.45);
+    shape('M-3.5 -1H3.5M-2 -3.5L0 -1 2 -3.5M-1.6 -1L0 4 1.6 -1',null,'#ffffffaa',.35);
+    star(1.7,-1,1.2+.65*Math.sin(4*t),'#fff');
+  } else if(id===3) {
+    shape('M0 4Q-5 -1 0 -4Q5 -1 0 4','#e4ffbd',color,.45);
+    shape('M0 4Q-4 3 -4 -1Q0 0 0 4Q0 0 4 -1Q4 3 0 4','#38bb83','#afffb2',.45);
+    oval(0,0,.7,1.6+.5*Math.sin(4*t),'white');
+  } else if(id===4) {
+    c.scale(1,1+.07*Math.sin(8*t));
+    shape('M0 4Q-4.7 3 -3 -2L-1.8 -.5Q1 -2 0 -4.6Q4 -2 2.4 .3L3.5 -1Q4 3 0 4','#ff5127','#ffab5d',.5);
+    shape('M0 4Q-3 2 0 -1.6Q3 2 0 4','#fff4a8');
+  } else {
+    oval(0,0,3.1,3.1,'#9157ed','#edd6ff',0,.5);
+    oval(0,0,4.7,1.3,null,'#f5deff',t*.75,.45);
+    oval(0,0,4.7,1.3,null,'#caadff',t*.75+1.9,.45);
+    star(0,0,2+.4*Math.sin(t*3),'#fff');
+  }
+  c.restore();
+  // Тёмная окантовка остаётся видимой в ярком свете.
+  shape(glass,null,metal,1.8);
+  shape(glass,null,trim,.62);
+  shape('M-3.5 -2.6L-3.9 -.4M3.3 2.4L3 4',null,'#ffffffac',.54);
+  shape(roof,body,metal,1.4);
+  shape(roof,null,trim,.55);
+  shape('M-6 -4H6',null,trim,.8);
+  shape('M-5 5.8H5L6 8H-6Z',body,metal,1.4);
+  shape('M-5 5.8H5L6 8H-6Z',null,trim,.65);
+  if(id===0 || id===4) {
+    for(let i=-1;i<=1;i++) oval(i*1.35,-5.7,.3,.45,trim);
+  } else if(id===3) {
+    shape('M0 -4Q-4 -5 -3 -7Q0 -7 0 -4Q0 -7 3 -7Q4 -5 0 -4','#72d99d');
+    shape('M-5 6Q-8 4 -7 1Q-4 3 -5 6M5 6Q8 4 7 1Q4 3 5 6','#35986a',trim,.4);
+  } else {
+    star(0,-5.9,1.45,id===2?brass:color);
+    shape('M-3 8L0 10 3 8Z',body,trim,.55);
+  }
+  if(id!==0) {
+    for(let i=0;i<4;i++) {
+      const px=(i%2?1:-1)*(8.3+Math.sin(t*2+i));
+      const py=7-(t*3+i*4)%16;
+      const tint=lampTone(id,.65+.3*Math.sin(t*4+i),i*60);
+      if(id===3) oval(px,py,1,.42,tint,null,t+i);
+      else if(id===4) oval(px,py,.33,.62,'#ffc177');
+      else star(px,py,.65+.35*Math.sin(t*4+i),tint);
+    }
+  }
+  c.restore();
+}
+const shop=document.getElementById('shop');
+const shelf=document.getElementById('shelf');
+const equip=document.getElementById('equip');
+let preview=0;
+function choose(id) {
+  preview=id;
+  const item=lamps[id], available=unlocked(id);
+  shop.style.setProperty('--tone',item.color);
+  document.getElementById('lampTitle').textContent=item.name;
+  document.getElementById('ability').textContent=item.power;
+  const meter=document.getElementById('meter');
+  meter.hidden=!item.goal;
+  if(item.goal) {
+    meter.max=item.goal;
+    meter.value=progress[item.stat];
+  }
+  document.getElementById('requirement').textContent=available ? 'В коллекции' :
+    item.task+' · '+progress[item.stat]+' / '+item.goal;
+  equip.disabled=!available || id===progress.selected;
+  equip.textContent=!available?'Закрыто':id===progress.selected?'Экипирован':'Экипировать';
+  Array.from(shelf.children).forEach((button,i)=>{
+    button.setAttribute('aria-pressed',String(i===id));
+    button.querySelector('small').textContent=progress.selected===i?'Выбран':unlocked(i)?'Открыт':'Закрыт';
+  });
+}
+function openShop() {
+  document.getElementById('collectionCount').textContent=lamps.filter((_,i)=>unlocked(i)).length+' из 6';
+  document.getElementById('storageProblem').hidden=persistent;
+  choose(progress.selected);
+  shop.showModal();
+  shop.scrollTop=0;
+}
+lamps.forEach((lamp,id)=>{
+  const button=document.createElement('button');
+  button.innerHTML='<canvas width="220" height="160"></canvas><span>'+lamp.name+'</span><small></small>';
+  button.onclick=()=>choose(id);
+  shelf.append(button);
+});
+equip.onclick=()=>{
+  if (!unlocked(preview)) return;
+  progress.selected=preview;
+  saveCollection();
+  document.getElementById('storageProblem').hidden=persistent;
+  choose(preview);
+  UI.menu();
+  Sound.start(); Sound.chord([523,784]);
+};
+document.getElementById('closeShop').onclick=()=>shop.close();
+function paintShop() {
+  for (const [i,button] of Array.from(shelf.children).entries()) {
+    const c=button.querySelector('canvas').getContext('2d');
+    c.clearRect(0,0,220,160);
+    lampArt(c,i,110,80+4*Math.sin(G.clock*1.8+i),5.6);
+  }
+  const c=document.getElementById('showcase').getContext('2d');
+  c.clearRect(0,0,540,290);
+  const glow=c.createRadialGradient(270,148,0,270,148,146);
+  glow.addColorStop(0,lampTone(preview,.65));
+  glow.addColorStop(.7,lampTone(preview,.16,70));
+  glow.addColorStop(1,lampTone(preview,0,150));
+  c.fillStyle=glow; c.fillRect(0,0,540,290);
+  lampArt(c,preview,270,146+6*Math.sin(G.clock*2),9.2);
+}
+
+const soundButton = document.getElementById('sound');
+const Sound = {
+  levels: { music: 100, effects: 100 },
+  enabled: true, beat: 0, next: 0,
+  start() {
+    if (!this.enabled) return;
+    try {
+      if (!this.audio) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        this.audio = new Audio();
+        this.master = this.audio.createGain();
+        this.master.connect(this.audio.destination);
+        this.channels = {};
+        for (const [name, level] of Object.entries(this.levels)) {
+          const channel = this.audio.createGain();
+          channel.gain.value = level/100;
+          channel.connect(this.master);
+          this.channels[name] = channel;
+        }
+      }
+      if (this.audio.state !== 'running') this.audio.resume().catch(() => {});
+    } catch {
+      soundButton.textContent = 'Звук недоступен';
+      soundButton.disabled = true;
+    }
+  },
+  tone(hz, duration, volume, delay = 0, wave = 'sine', end = hz, channel = 'effects') {
+    if (!this.master || !this.enabled) return;
+    const start = this.audio.currentTime + delay;
+    const voice = this.audio.createOscillator();
+    const env = this.audio.createGain();
+    voice.type = wave;
+    voice.frequency.setValueAtTime(hz, start);
+    voice.frequency.exponentialRampToValueAtTime(end, start + duration);
+    env.gain.setValueAtTime(0, start);
+    env.gain.linearRampToValueAtTime(volume, start + Math.min(.25, duration * .09));
+    env.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    voice.connect(env).connect(this.channels[channel]);
+    voice.start(start);
+    voice.stop(start + duration);
+  },
+  chord(notes, length = .65, spacing = .11) {
+    notes.forEach((note,i) => this.tone(note, length, .105, i * spacing));
+  },
+  hit(type) {
+    if (type === 'gold') this.chord([659, 988, 1319]);
+    else if (type === 'shadow') this.tone(185,.55,.18,0,'triangle',47);
+    else this.chord([784,1175],.34,.055);
+  },
+  musicNote(hz, duration, volume) {
+    this.tone(hz, duration, volume, 0, 'sine', hz, 'music');
+  },
+  music() {
+    if (!this.master || !this.enabled || this.audio.currentTime < this.next) return;
+    const i = this.beat++ % 16;
+    if (i % 4 === 0) this.musicNote([147,110,131,98][i/4],5,.062);
+    this.musicNote([294,440,587,659,494,440,330,392,523,392,330,294,247,294,392,440][i],2.7,.035);
+    this.next = this.audio.currentTime + .96;
+  },
+  label() {
+    soundButton.textContent = this.enabled ? '♫  Звук вкл.' : 'Звук выкл.';
+    soundButton.setAttribute('aria-pressed',String(this.enabled));
+  },
+  toggle() {
+    this.enabled = !this.enabled;
+    this.start();
+    if (this.master) this.master.gain.setTargetAtTime(this.enabled ? 1 : 0,this.audio.currentTime,.015);
+    this.label();
+    this.chord([523,784]);
+    try { localStorage.setItem('lantern.audio',String(this.enabled)); } catch {}
+  }
+};
+try { Sound.enabled = localStorage.getItem('lantern.audio') !== 'false'; } catch {}
+Sound.label();
+soundButton.onclick = () => { Sound.toggle(); soundButton.blur(); };
+addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) Sound.toggle(); });
+document.addEventListener('visibilitychange', () => {
+  if (!Sound.audio) return;
+  if (document.hidden) Sound.audio.suspend().catch(() => {});
+  else Sound.start();
+});
+
+/* ============ input ============ */
+const Input = {
+  keys: {}, tx: null, down: false,
+  init() {
+    addEventListener('keydown', e => {
+      if (panel.open || shop.open) return;
+      this.keys[e.code] = true;
+      if (e.target.tagName !== 'BUTTON' && ['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(e.code)) this.tx = null;
+      if (e.target.tagName !== 'BUTTON' && (e.code === 'Enter' || e.code === 'Space') && !ov.classList.contains('hide')) {
+        e.preventDefault(); const b = ov.querySelector('button'); if (b) b.click();
+      }
+    });
+    addEventListener('keyup', e => { this.keys[e.code] = false; });
+    cv.addEventListener('pointerdown', e => { this.down = true; this.tx = e.clientX; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (this.down) this.tx = e.clientX; });
+    const up = () => { this.down = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  },
+  axis() { return (this.keys.KeyD || this.keys.ArrowRight ? 1 : 0) - (this.keys.KeyA || this.keys.ArrowLeft ? 1 : 0); }
+};
+
+/* ============ Игрок ============ */
+const Player = {
+  x: 0,
+  dir: 1,    // целевое направление взгляда: -1 влево, 1 вправо
+  face: 1,   // плавное значение -1..1 (анимация разворота)
+  lx() { return this.x + 14 * S * this.face; },   // позиция фонаря (переходит на другую сторону)
+  ly() { return GY - 30 * S; },
+  update(dt) {
+    const a = Input.axis();
+    const spd = C.playerSpeed * clamp(W / 1200, 0.4, 1.1);   // скорость привязана к ширине экрана
+    if (a) { this.x += a * spd * dt; this.dir = a; }
+    else if (Input.tx !== null) {
+      const diff = Input.tx - this.lx();
+      if (Math.abs(diff) > 8 * S) this.dir = diff > 0 ? 1 : -1;
+      // палец тянет героя, но не быстрее его скорости (иначе на телефоне он «телепортируется»)
+      this.x += clamp(Input.tx - 14 * S * this.face - this.x, -spd * dt, spd * dt);
+    }
+    this.x = clamp(this.x, 22 * S, W - 22 * S);
+    this.face += (this.dir - this.face) * Math.min(1, dt * 14);  // разворот через «сжатие» спрайта
+  }
+};
+
+/* ============ lightSystem ============ */
+const Light = {
+  L: C.startLight, shown: C.startLight, sinceCatch: 0,
+  decay() {
+    const base = C.baseDecay * (1 + C.decayPerTier * tier());
+    if (G.mode !== 'play') return base;
+    // Длительный перерыв постепенно ускоряет потерю света.
+    const rate = base + Math.max(0, this.sinceCatch - C.grace) * C.acceleration;
+    return activeLamp() === 5 ? rate * .9 : rate;
+  },
+  radius() {
+    // К рассвету область обзора сужается на заданную долю.
+    const progress = Math.min(1, G.t / C.duration);
+    const night = G.mode === 'dawn' ? 1 - G.dawn : G.mode === 'menu' ? 0 : progress;
+    return RMAX * C.radiusScale * Math.pow(clamp(this.shown / C.maxLight, 0, 1), C.lightPower) * (1 - C.nightShrink * night);
+  },
+  add(v) {
+    if (G.mode === 'play') {
+      // На телефоне тени занимают большую долю поля и возникают чаще.
+      if (v > 0 && activeLamp() === 3) v *= 1.1;
+      if (v < 0 && activeLamp() === 4) v *= .8;
+      const coverage = (C.catchR + 14) * S / W;
+      const penalty = clamp(.044 / coverage, .30, 1);
+      const travel = W / (C.playerSpeed * clamp(W / 1200, .4, 1.1));
+      const reward = clamp(travel / 2.15, 1.12, 1.32) + .32 * (1 - penalty);
+      v *= 1 + C.adaptation * ((v < 0 ? penalty : reward) - 1);
+    }
+    this.L = clamp(this.L + v, 0, C.maxLight);
+  },
+  update(dt) {
+    if (G.mode === 'play') this.sinceCatch += dt;
+    this.L = Math.max(0, this.L - this.decay() * dt);
+    if (G.mode === 'play') this.shown = this.L;
+    else this.shown += (this.L - this.shown) * Math.min(1, dt * 8);
+  },
+  // Видимость объекта: чётко внутри круга, почти невидим снаружи
+  visibility(x, y) {
+    const d = Math.hypot(x - Player.lx(), y - Player.ly()), r = this.radius();
+    const a = r * C.fadeInner, b = r * C.fadeOuter;
+    if (d <= a) return 1; if (d >= b) return C.farAlpha;
+    return 1 - (1 - C.farAlpha) * (d - a) / (b - a);
+  }
+};
+
+/* ============ entities ============ */
+const Entities = {
+  list: [], parts: [],
+  reset() { this.list = []; this.parts = []; },
+  add(type) {
+    const R = { firefly: 7, gold: 11, shadow: 20 }[type] * S;
+    const v = C.fallBase * (H / 700) * Math.pow(C.fallTierMul, tier()) * rnd(0.85, 1.15) * (type === 'shadow' ? 0.9 : 1);
+    this.list.push({ type, x: rnd(R + 10, W - R - 10), y: -R * 2, vy: v, r: R, ph: rnd(0, 6.28), seed: rnd(0, 6.28) });
+  },
+  burst(x, y, color, n) {
+    for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), s = rnd(40, 160) * S;
+      this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(0.4, 0.8), max: 0.8, color }); }
+  },
+  update(dt) {
+    const lx = Player.lx(), ly = Player.ly();
+    for (const o of this.list) {
+      o.y += o.vy * dt;
+      o.x += Math.sin(G.clock * (o.type === 'shadow' ? 1.3 : 2.2) + o.ph) * (o.type === 'shadow' ? 10 : 18) * S * dt;
+      const hit = C.catchR * S + o.r * (o.type === 'shadow' ? 0.7 : 1);
+      if (Math.hypot(o.x - lx, o.y - ly) < hit) { o.dead = true; Game.onHit(o); }
+      else if (o.y > GY + o.r) o.dead = true;
+    }
+    this.list = this.list.filter(o => !o.dead);
+    for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * S * dt; p.life -= dt; }
+    this.parts = this.parts.filter(p => p.life > 0);
+  }
+};
+
+/* ============ spawner ============ */
+const Spawner = {
+  t: 1,
+  update(dt) {
+    this.t -= dt; if (this.t > 0) return;
+    const k = tier();
+    this.t = Math.max(C.spawnMin, C.spawnBase * Math.pow(C.spawnTierMul, k)) * rnd(0.7, 1.3) * clamp(W / C.spawnWidthRef, 0.5, 1);
+    const sh = Math.min(C.shadowMax, C.hours[hourIndex()].shadow + Math.max(0, k - 12) * 0.01);
+    const r = Math.random();
+    Entities.add(r < sh ? 'shadow' : r < sh + C.goldChance ? 'gold' : 'firefly');
+    // При слабом свете ближайшую искру можно увидеть до потери обзора.
+    const obj = Entities.list[Entities.list.length - 1];
+    if (obj.type === 'shadow') return;
+    if (Light.sinceCatch > C.grace || Light.L < C.helpThreshold || Math.abs(obj.x - Player.lx()) < 57*S) {
+      const offset = Math.min(W*.38, Math.max(72*S, clamp(H*C.radiusFrac,W*.32,W*C.radiusWFrac)*.28));
+      const lx = Player.lx();
+      obj.x = lx < W/2 ? lx + offset : lx - offset;
+    }
+  }
+};
+
+/* ============ Игровая логика ============ */
+const Game = {
+  start(endless = false) {
+    Sound.start();
+    Sound.chord([392, 587, 784]);
+    G.rewards = [];
+    G.rescued = false;
+    G.lastHit = 0;
+    G.trail = [];
+    Input.tx = null; G.banner = null; G.shake = 0; G.mode = 'play'; G.t = 0; G.score = 0; G.endless = endless; G.flash = 0; G.hourIdx = -1; G.dawn = 0; G.saved = null;
+    Light.sinceCatch = 0; Light.L = Light.shown = C.startLight; Entities.reset(); Spawner.t = 1; Player.x = W / 2;
+    UI.hide();
+  },
+  continueEndless() { record("infinite",G.score); Sound.chord([392,587]); G.mode = 'play'; G.endless = true; Light.L = Math.max(Light.L, 50); UI.hide(); },
+  onHit(o) {
+    o.caught = true; Sound.hit(o.type);
+    if (o.type !== 'shadow') Light.sinceCatch = 0;
+    if (o.type === 'shadow') { Light.add(-C.shadowLoss); G.shake = 0.3; Entities.burst(o.x, o.y, '#5a3a9a', 14); }
+    else if (o.type === 'gold') { Light.add(C.goldGain); G.score += C.goldScore; G.flash = 1; Entities.burst(o.x, o.y, COL.gold, 22); }
+    else { Light.add(C.fireflyGain); G.score += C.fireflyScore; Entities.burst(o.x, o.y, COL.light, 8); }
+    if (G.mode === 'play') {
+      if (o.type === 'shadow') {
+        record('clean',Math.min(60,Math.floor(G.t-G.lastHit)));
+        G.lastHit = G.t;
+      }
+      else {
+        record('flies',progress.flies + 1);
+        record('best',G.score);
+        if (G.endless) record('infinite',G.score);
+      }
+    }
+  },
+  update(dt) {
+    G.t += dt;
+    const hi = hourIndex();
+    if (hi !== G.hourIdx) { G.hourIdx = hi; G.banner = { text: C.hours[hi].name, t: 0 }; }
+    Player.update(dt); Spawner.update(dt); Entities.update(dt); Light.update(dt);
+    if (Light.L <= 0 && activeLamp() === 2 && !G.rescued) {
+      G.rescued = true;
+      Light.L = Light.shown = 15;
+      Light.sinceCatch = 0;
+      G.flash = 1;
+      G.banner = {text:'Сияние вернуло свет', t:0};
+      Sound.chord([440,660,880,1320]);
+    }
+    if (Light.L <= 0) return this.lose();
+    if (progress.clean < 60) record('clean',Math.min(60,Math.floor(G.t-G.lastHit)));
+    if (activeLamp() === 2) {
+      G.trail = G.trail.filter(point => G.t-point.time < .55);
+      const previous = G.trail[G.trail.length-1];
+      if (!previous || Math.abs(previous.x-Player.lx()) > 6*S)
+        G.trail.push({x:Player.lx(),time:G.t});
+    }
+    if (!G.endless && G.t >= C.duration) { record('dawn',1); Sound.chord([392,494,587,784,988],1.7,.22); G.mode = 'dawn'; G.dawn = 0; G.shown = false; Entities.list = []; }
+  },
+  lose() {
+    Sound.chord([330,247,196,147],1,.2);
+    G.mode = 'over';
+    const a = Store.add(G.score, G.saved); const hl = a.indexOf(G.score); G.saved = G.score;
+    UI.show(`<h2>Свет погас…</h2><p>но лес помнит, как далеко ты дошёл</p>
+      ${rewardNotice()}<div class="big">${G.score}</div><div class="dim">очки · рекорд ${a[0] || 0}</div>${UI.board(a, hl)}
+      <button id="again">Ещё раз</button><button id="home" class="alt">В главное меню</button>`);
+    document.getElementById('again').onclick = () => Game.start(G.endless);
+    document.getElementById('home').onclick = () => UI.menu();
+  },
+  dawnScreen() {
+    const a = Store.add(G.score, G.saved); const hl = a.indexOf(G.score); G.saved = G.score;
+    UI.show(`<h2>Рассвет!</h2><p>Ты донёс свет до утра.</p>
+      ${rewardNotice()}<div class="big">${G.score}</div><div class="dim">очки · рекорд ${a[0] || 0}</div>${UI.board(a, hl)}
+      <button id="endless">Бесконечная ночь</button><button id="again" class="alt">Ещё раз</button><button id="home" class="alt">В главное меню</button>`);
+    document.getElementById('endless').onclick = () => Game.continueEndless();
+    document.getElementById('again').onclick = () => Game.start(G.endless);
+    document.getElementById('home').onclick = () => UI.menu();
+  }
+};
+
+/* ============ ui: рисование и экраны ============ */
+const UI = {
+  trees: [], shrooms: [],
+  show(html) { ov.innerHTML = `<div class="card">${html}</div>`; ov.classList.remove('hide'); },
+  hide() { ov.classList.add('hide'); },
+  board(a, hl) {
+    if (!a.length) return '<p class="dim">Рекордов пока нет</p>';
+    return '<ol>' + a.map((s, i) => `<li${i === hl ? ' class="me"' : ''}><span>${i + 1}</span><b>${s}</b></li>`).join('') + '</ol>';
+  },
+  menu() {
+    G.mode = 'menu';
+    G.flash = G.shake = G.t = 0;
+    G.banner = null;
+    G.endless = false;
+    Player.x = W / 2;
+    Input.keys = {};
+    Input.down = false;
+    Input.tx = null;
+    Entities.reset();
+    document.getElementById('lesson').hidden = true;
+    document.getElementById('stop').hidden = true;
+    this.show(`<h1>Последний фонарь<small>Last Lantern</small></h1>
+      <p>Ночь в лесу. Свет постепенно сужается. Лови светлячков, чтобы расширить обзор, и обходи тени. Продержись до рассвета.</p>
+      ${rewardNotice()}
+      <button id="store">Магазин фонарей<small>${lamps[progress.selected].name} · ${lamps.filter((_,i)=>unlocked(i)).length} из 6</small></button>
+      <button id="train">Пройти обучение</button><button class="alt" id="go">Играть до рассвета</button>
+      <button class="alt" id="startEndless">Бесконечная ночь</button>
+      ${this.board(Store.load(), -1)}
+      <p class="dim">A / D или ← / → — двигаться.<br>На телефоне — води пальцем по экрану.</p>`);
+    document.getElementById('store').onclick = openShop;
+    document.getElementById('train').onclick = () => Lesson.start();
+    document.getElementById('startEndless').onclick = () => Game.start(true);
+    document.getElementById('go').onclick = () => Game.start();
+  },
+  // Детерминированная сцена: деревья и грибы
+  buildScene() {
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    this.trees = [[], []];
+    for (let L = 0; L < 2; L++) for (let x = -20; x < W + 40; x += (L ? 70 : 50) * S * rnd(0.8, 1.4) + 1)
+      this.trees[L].push({ x, w: (L ? 46 : 34) * S * (0.8 + r() * 0.6), h: (L ? 300 : 200) * S * (0.7 + r() * 0.7) });
+    this.shrooms = [];
+    for (let i = 0; i < Math.max(6, W / 110); i++) this.shrooms.push({ x: r() * W, s: (6 + r() * 7) * S, c: r() > 0.5 });
+  },
+  pine(x, w, h, base) {
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) { const y1 = base - h * (0.2 + i * 0.28), y0 = base - h * (0.5 + i * 0.28) - h * 0.1, ww = w * (1.15 - i * 0.3);
+      ctx.moveTo(x - ww, y1); ctx.lineTo(x, y0); ctx.lineTo(x + ww, y1); ctx.closePath(); }
+    ctx.rect(x - w * 0.08, base - h * 0.25, w * 0.16, h * 0.25);
+  },
+  drawTrees(fill0, fill1) {
+    ctx.fillStyle = fill0; for (const t of this.trees[0]) { this.pine(t.x, t.w, t.h, GY); ctx.fill(); }
+    ctx.fillStyle = fill1; for (const t of this.trees[1]) { this.pine(t.x, t.w, t.h, GY + 8 * S); ctx.fill(); }
+  },
+  draw() {
+    const id = activeLamp();
+    const lx = Player.lx(), ly = Player.ly(), r = Light.radius(), lt = Light.shown / 100;
+    ctx.save();
+    if (G.shake > 0) ctx.translate(rnd(-1, 1) * G.shake * 12, rnd(-1, 1) * G.shake * 12);
+    // небо
+    const sky = ctx.createLinearGradient(0, 0, 0, GY); sky.addColorStop(0, COL.night); sky.addColorStop(1, '#16213f');
+    ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, H + 40);
+    // деревья (тусклые), затем подсветка внутри круга света
+    this.drawTrees('rgba(27,42,74,.55)', 'rgba(20,32,60,.95)');
+    ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI*2); ctx.clip();
+    this.drawTrees(lampTone(id,.10),lampTone(id,.17,60)); ctx.restore();
+    // земля
+    ctx.fillStyle = COL.ground; ctx.fillRect(-20, GY, W + 40, H - GY + 20);
+    ctx.fillStyle = 'rgba(255,216,102,.06)'; ctx.fillRect(-20, GY, W + 40, 3 * S);
+    // грибы: «оживают» в свете
+    for (const m of this.shrooms) {
+      const v = Light.visibility(m.x, GY), lit = (v - C.farAlpha) / (1 - C.farAlpha);
+      ctx.fillStyle = '#2b3d66'; ctx.beginPath(); ctx.ellipse(m.x, GY - m.s * 0.5, m.s, m.s * 0.6, 0, Math.PI, 0); ctx.fill();
+      if (lit > 0.02) { ctx.globalAlpha = lit; ctx.fillStyle = m.c ? COL.gold : COL.light; ctx.shadowColor = COL.gold; ctx.shadowBlur = 10 * S;
+        ctx.beginPath(); ctx.ellipse(m.x, GY - m.s * 0.5, m.s, m.s * 0.6, 0, Math.PI, 0); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+      ctx.fillStyle = '#26365c'; ctx.fillRect(m.x - m.s * 0.15, GY - m.s * 0.5, m.s * 0.3, m.s * 0.5);
+    }
+    // Для подсветки леса, свечения и видимости используется один радиус.
+    if (r > 1) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
+      g.addColorStop(0, lampTone(id,.55));
+      g.addColorStop(.5, id === 0 ? 'rgba(255,200,90,.2)' : lampTone(id,.26,95));
+      g.addColorStop(1,lampTone(id,0,175));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    if (id === 2 && G.mode === 'play') {
+      for (const point of G.trail) {
+        const age = G.t-point.time;
+        ctx.fillStyle = lampTone(id,Math.max(0,.9-age*1.6),age*360);
+        ctx.beginPath(); ctx.arc(point.x,ly-24*S*age+Math.sin(point.x)*4*S,2*S,0,Math.PI*2); ctx.fill();
+      }
+    }
+    if (id === 5) {
+      for (let i=0;i<26;i++) {
+        const angle=i*2.4+G.clock*.15, distance=r*Math.sqrt((i+.5)/26);
+        ctx.fillStyle=lampTone(id,.5+.3*Math.sin(G.clock*3+i));
+        ctx.fillRect(lx+distance*Math.cos(angle),ly+distance*Math.sin(angle),1.7*S,1.7*S);
+      }
+    }
+    // объекты
+    for (const o of Entities.list) this.drawObj(o);
+    for (const p of Entities.parts) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3 * S, 3 * S); }
+    ctx.globalAlpha = 1;
+    this.drawPlayer(lx, ly);
+    ctx.restore();
+    // затемнение краёв: чем меньше света — тем темнее
+    const dark = 0.5 + 0.42 * (1 - lt), far = Math.hypot(W, H);
+    ctx.save();
+    const v = ctx.createRadialGradient(lx, ly, Math.min(r * 0.9, far * 0.9), lx, ly, far);
+    v.addColorStop(0, 'rgba(11,16,38,0)'); v.addColorStop(0.3, `rgba(11,16,38,${dark * 0.65})`); v.addColorStop(1, `rgba(11,16,38,${dark})`);
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.restore();
+    if (revealing()) {
+      ctx.save();
+      const elapsed=G.t%15;
+      ctx.strokeStyle=lampTone(1,.85);
+      ctx.lineWidth=2*S;
+      ctx.beginPath(); ctx.arc(lx,ly,elapsed*far,0,Math.PI*2); ctx.stroke();
+      for (const obj of Entities.list) {
+        if (obj.type !== 'shadow') continue;
+        ctx.shadowBlur=12*S; ctx.shadowColor=lamps[1].color;
+        ctx.beginPath();ctx.arc(obj.x,obj.y,obj.r*1.35,0,Math.PI*2);ctx.stroke();
+        this.drawObj(obj);
+      }
+      ctx.restore();
+    }
+    // вспышка золотого светлячка
+    if (G.flash > 0) { ctx.fillStyle = id===2 ? lampTone(2,G.flash*.44,G.flash*360) : `rgba(255,159,67,${G.flash * 0.45})`; ctx.fillRect(0, 0, W, H); }
+    // рассвет
+    if (G.mode === 'dawn') {
+      const d = clamp(G.dawn, 0, 1), dg = ctx.createLinearGradient(0, 0, 0, H);
+      dg.addColorStop(0, `rgba(255,216,102,${d * 0.35})`); dg.addColorStop(1, `rgba(255,159,67,${d * 0.55})`);
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H);
+    }
+    this.drawHUD();
+  },
+  drawObj(o) {
+    const visibility = o.type==='shadow' && revealing() ? 1 : Light.visibility(o.x, o.y);
+    const a = G.mode === 'lesson' ? (Lesson.step < 4 ? 1 : Math.max(.36, visibility)) : visibility; ctx.save(); ctx.globalAlpha = a; ctx.translate(o.x, o.y);
+    if (o.type === 'shadow') {
+      ctx.fillStyle = COL.shadow; ctx.strokeStyle = G.mode === 'lesson' ? '#bc94ff' : 'rgba(120,80,200,.55)'; ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      for (let i = 0; i <= 10; i++) { const an = i / 10 * 6.283, rr = o.r * (1 + 0.18 * Math.sin(G.clock * 4 + i * 1.7 + o.seed));
+        const px = Math.cos(an) * rr, py = Math.sin(an) * rr * 0.85; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d8c8ff'; ctx.beginPath(); ctx.arc(-o.r * 0.35, -o.r * 0.1, 2.5 * S, 0, 6.283); ctx.arc(o.r * 0.35, -o.r * 0.1, 2.5 * S, 0, 6.283); ctx.fill();
+    } else {
+      const col = o.type === 'gold' ? COL.gold : COL.light, tw = 0.75 + 0.25 * Math.sin(G.clock * 8 + o.ph);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, o.r * 3); g.addColorStop(0, col); g.addColorStop(0.3, col + '88'); g.addColorStop(1, col + '00');
+      ctx.globalAlpha = a * tw; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, o.r * 3, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, 6.283); ctx.fill();
+      if (o.type === 'gold') { ctx.strokeStyle = col; ctx.lineWidth = 2 * S; ctx.beginPath();
+        ctx.moveTo(-o.r * 2, 0); ctx.lineTo(o.r * 2, 0); ctx.moveTo(0, -o.r * 2); ctx.lineTo(0, o.r * 2); ctx.stroke(); }
+    }
+    ctx.restore();
+  },
+  drawPlayer(lx, ly) {
+    const g = GY, f = Player.face, L = 14 * S;   // L — вынос фонаря вперёд в локальных координатах
+    ctx.save(); ctx.translate(Player.x, 0); ctx.scale(Math.abs(f) < 0.04 ? 0.04 : f, 1);  // зеркалим по направлению
+    ctx.fillStyle = COL.night; ctx.beginPath(); ctx.moveTo(-13 * S, g); ctx.lineTo(13 * S, g); ctx.lineTo(3 * S, g - 36 * S); ctx.lineTo(-3 * S, g - 36 * S); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d9b46a'; ctx.beginPath(); ctx.arc(0, g - 41 * S, 7 * S, 0, 6.283); ctx.fill();
+    ctx.fillStyle = COL.night; ctx.beginPath(); ctx.arc(-1 * S, g - 44 * S, 8 * S, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(3.5 * S, g - 41 * S, 1.3 * S, 0, 6.283); ctx.fill();   // глаз — показывает, куда смотрит
+    ctx.strokeStyle = COL.night; ctx.lineWidth = 3 * S; ctx.beginPath(); ctx.moveTo(2*S,g-30*S);
+    ctx.lineTo(6*S,ly-8*S);
+    ctx.lineTo(L,ly-11.8*S);
+    ctx.stroke();
+    ctx.restore();
+    lampArt(ctx,activeLamp(),lx,ly,S);
+    ctx.fillStyle = '#e2bc78';
+    ctx.beginPath(); ctx.arc(lx,ly-11.8*S,1.55*S,0,Math.PI*2); ctx.fill();
+  },
+  drawHUD() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (G.mode !== 'menu') {
+      ctx.fillStyle = COL.light; ctx.font = `800 ${Math.round(34 * S)}px ${FONT}`; ctx.fillText(G.score, W / 2, 40 * S);
+      ctx.font = `600 ${Math.round(13 * S)}px ${FONT}`; ctx.globalAlpha = 0.6; ctx.fillText('очки', W / 2, 64 * S); ctx.globalAlpha = 1;
+      // время до рассвета
+      const y = GY + (H - GY) * 0.5, bw = Math.min(W * 0.6, 360);
+      ctx.font = `700 ${Math.round(15 * S)}px ${FONT}`; ctx.fillStyle = COL.light;
+      if (G.mode === 'lesson' || G.mode === 'lessonEnd') ctx.fillText('Учебная поляна', W / 2, y);
+      else if (G.endless) ctx.fillText('Бесконечная ночь', W / 2, y);
+      else { const rem = Math.max(0, Math.ceil(C.duration - G.t));
+        ctx.fillText(`до рассвета ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`, W / 2, y);
+        ctx.fillStyle = 'rgba(255,216,102,.2)'; ctx.fillRect(W / 2 - bw / 2, y + 16 * S, bw, 4 * S);
+        ctx.fillStyle = COL.gold; ctx.fillRect(W / 2 - bw / 2, y + 16 * S, bw * clamp(G.t / C.duration, 0, 1), 4 * S); }
+    }
+    if (G.mode === 'play' && C.acceleration > 0 && Light.sinceCatch > C.grace + 1) {
+      ctx.fillStyle = '#ffdb91';
+      ctx.font = '700 16px ' + FONT;
+      ctx.fillText('Свет гаснет быстрее!', W/2, 64*S+26);
+    }
+    if (G.banner) { const b = G.banner, a = Math.min(1, b.t / 0.4) * Math.min(1, (2.6 - b.t) / 0.7);
+      if (a > 0) { ctx.globalAlpha = a; ctx.fillStyle = COL.light; ctx.shadowColor = COL.gold; ctx.shadowBlur = 20;
+        ctx.font = `800 ${Math.round(Math.max(28, 46 * S))}px ${FONT}`; ctx.fillText(b.text, W / 2, H * 0.3 - (1 - a) * 10); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } }
+  }
+};
+
+/* ============ Главный цикл и resize ============ */
+function resize() {
+  const oldWidth = W, oldHeight = H, oldScale = S;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S = clamp(H / 700, 0.65, 1.5); GY = H * 0.86;
+  // Круг равной площади сохраняет масштаб обзора при смене пропорций окна.
+  const vertical = H * C.radiusFrac;
+  const horizontal = clamp(vertical, W * .32, W * C.radiusWFrac);
+  RMAX = Math.sqrt(horizontal * vertical);
+  if (oldWidth && oldHeight) {
+    Player.x *= W/oldWidth;
+    if (Input.tx !== null) Input.tx *= W/oldWidth;
+    for (const obj of Entities.list) {
+      obj.x *= W/oldWidth;
+      obj.y *= H/oldHeight;
+      obj.vy *= H/oldHeight;
+      obj.r *= S/oldScale;
+    }
+  }
+  UI.buildScene(); Player.x = clamp(Player.x || W / 2, 16 * S, W - 30 * S);
+  if (panel.open) UI.draw();
+}
+let last = 0;
+function frame(ts) {
+  if (shop.open) {
+    G.clock += clamp((ts-last)/1000,0,.05);
+    last = ts;
+    paintShop();
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (panel.open) {
+    if (G.mode === 'play' || G.mode === 'lesson') Sound.music();
+    last = ts;
+    requestAnimationFrame(frame);
+    return;
+  }
+  const dt = clamp((ts - last) / 1000 || 0, 0, .05); last = ts; G.clock += dt;
+  if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 2.5);
+  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
+  if (G.banner) { G.banner.t += dt; if (G.banner.t > 2.6) G.banner = null; }
+  if (G.mode === 'lesson') Lesson.update(dt);
+  else if (G.mode === 'play') Game.update(dt);
+  else if (G.mode === 'dawn') {
+    G.dawn += dt / 3; Light.L = 100; Light.shown += (100 - Light.shown) * Math.min(1, dt * 3);
+    Entities.update(dt); if (G.dawn >= 1 && !G.shown) { G.shown = true; Game.dawnScreen(); }
+  } else if (G.mode === 'menu') { Light.shown = C.startLight; }
+  if (G.mode === 'play' || G.mode === 'lesson') Sound.music();
+  UI.draw();
+  if (G.mode === 'lesson') Lesson.marker();
+  requestAnimationFrame(frame);
+}
+const lessonHints = [
+  'Подведи фонарь к кольцу. Управляй стрелками, A / D или пальцем.',
+  'Поймай светлячка фонарём. Чем ярче свет, тем дальше видно.',
+  'Лови золотую искру! Она даёт больше света и 5 очков.',
+  'Уйди с пути тени, чтобы сберечь свет.',
+  'Пройди серию из трёх действий без ошибок.'
+];
+const Lesson = {
+  start() {
+    Game.start();
+    G.mode = 'lesson'; Light.L = Light.shown = Math.max(30,C.startLight); G.banner = null; Input.tx = null;
+    this.step = 0; this.wave = 0; this.finished = false;
+    this.panel = document.getElementById('lesson');
+    this.panel.hidden = false; document.getElementById('stop').hidden = false;
+    this.enter();
+  },
+  hint(message) {
+    this.panel.dataset.step = this.step;
+    const names = ['Движение','Светлячок','Золотая искра','Тень','Серия ' + this.wave + ' из 3'];
+    document.getElementById('stage').textContent = (this.step+1) + ' / 5   ·   ' + names[this.step];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.panel.animate([{opacity:.55,scale:'.95'},{opacity:1,scale:'1'}],{duration:280});
+    document.getElementById('hint').textContent = message;
+  },
+  enter() {
+    this.hint(lessonHints[this.step]);
+    this.delay = this.step === 4 ? .8 : 1.15;
+  },
+  next() {
+    if (this.step === 0 || this.step === 3) Sound.chord([523,784]);
+    if (this.step === 4) return this.end(true);
+    this.step++; this.enter();
+  },
+  spawn() {
+    const types = ['firefly','shadow','gold'];
+    const type = this.step === 4 ? types[this.wave] : ['','firefly','gold','shadow'][this.step];
+    Entities.add(type);
+    const obj = Entities.list[0], direction = Player.lx() > W / 2 ? -1 : 1;
+    obj.x = type === 'shadow' ? Player.lx() : clamp(Player.lx() + direction * W * .17, W*.16, W*.84);
+    const drop = H * .295;
+    obj.y = Player.ly() - drop; const hitRadius = C.catchR * S + obj.r * (type === 'shadow' ? .7 : 1);
+    obj.vy = Math.max(12*S, drop - hitRadius) / 1.65;
+  },
+  update(dt) {
+    Player.update(dt); Light.update(dt);
+    Light.L = Math.max(30, Light.L);
+    if (this.step === 0) {
+      if (Math.abs(Player.lx()-W*.72) < 22*S) this.next();
+      return;
+    }
+    if (!Entities.list.length) {
+      this.delay -= dt;
+      if (this.delay <= 0) this.spawn();
+      return;
+    }
+    const obj = Entities.list[0];
+    Entities.update(dt);
+    if (Entities.list.length) return;
+    const ok = obj.type === 'shadow' ? !obj.caught : obj.caught;
+    this.delay = .75;
+    if (!ok) {
+      if (obj.type !== 'shadow') Sound.chord([392,294],.4);
+      if (this.step < 4) this.hint(obj.type === 'shadow' ? 'Тень задела фонарь. Отойди в сторону, пока она падает.' : 'Искра пролетела мимо. Подведи к ней сам фонарь.');
+      else { this.wave = 0; this.hint((obj.type === 'shadow' ? 'Касание тени.' : 'Искра пропущена.') + ' Серия начнётся заново.'); }
+      return;
+    }
+    if (this.step === 4 && ++this.wave < 3) {
+      this.hint(lessonHints[4]);
+      return;
+    }
+    this.next();
+  },
+  end(passed) {
+    document.getElementById('stop').hidden = true;
+    if (passed) Sound.chord([523,659,784,1047],.95);
+    this.finished = passed; this.panel.hidden = true; G.mode = 'lessonEnd'; Entities.reset(); Input.tx = null;
+    UI.show('<h2>' + (passed ? 'Поляна пройдена' : 'Тренировка остановлена') + '</h2><p>В основной ночи сохрани свет до рассвета. На таймере внизу — оставшееся время.</p><button id="night">Начать ночь</button><button class="alt" id="back">В меню</button>');
+    document.getElementById('night').onclick = () => Game.start();
+    document.getElementById('back').onclick = () => UI.menu();
+  },
+  marker() {
+    if (this.step === 4) return;
+    const obj = Entities.list[0];
+    const x = obj ? obj.x : W * .72;
+    const y = Player.ly();
+    const danger = this.step === 3;
+    const pulse = .5 + .5 * Math.sin(G.clock * 5);
+    ctx.save();
+    ctx.strokeStyle = danger ? '#dec5ff' : '#ffe992';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#10142e';
+    ctx.shadowBlur = 4;
+    function ring(cx,cy,radius) {
+      ctx.beginPath();
+      ctx.arc(cx,cy,radius,0,Math.PI*2);
+      ctx.stroke();
+    }
+    ring(Player.lx(), y, (13 + 4*pulse)*S);
+    if (this.step === 0 || obj) {
+      if (obj) {
+        ctx.globalAlpha = .8;
+        ctx.setLineDash([6,8]);
+        ctx.beginPath(); ctx.moveTo(x,obj.y); ctx.lineTo(x,y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        ring(x,obj.y,obj.r + (9 + pulse*4)*S);
+      }
+      ring(x,y,(22+5*pulse)*S);
+      const shift = Math.min(W*.32,180*S);
+      const target = danger ? (x < W/2 ? x+shift : x-shift) : x;
+      const dir = Math.sign(target - Player.lx());
+      if (Math.abs(target - Player.lx()) > 32*S && (!danger || Math.abs(Player.lx()-x) < 60*S)) {
+        const tip = Player.lx() + dir * Math.min((58 + 12*pulse)*S, Math.abs(target-Player.lx())*.65);
+        ctx.beginPath();
+        ctx.moveTo(tip-dir*15*S,y-10*S); ctx.lineTo(tip,y); ctx.lineTo(tip-dir*15*S,y+10*S);
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+};
+document.getElementById('stop').onclick = () => Lesson.end(false);
+
+const panel = document.getElementById('pause');
+const menuButton = document.getElementById('pauseButton');
+const resume = document.getElementById('resume');
+const exitGame = document.getElementById('exitGame');
+function openMenu() {
+  const playing = G.mode === 'play' || G.mode === 'lesson';
+  Input.keys = {};
+  Input.down = false;
+  Input.tx = null;
+  document.getElementById('pauseTitle').textContent = playing ? 'Пауза' : 'Настройки звука';
+  resume.textContent = playing ? 'Продолжить' : 'Закрыть';
+  exitGame.hidden = G.mode === 'menu';
+  panel.showModal();
+}
+function closeMenu() {
+  panel.close();
+  menuButton.blur();
+  last = performance.now();
+}
+menuButton.onclick = openMenu;
+resume.onclick = closeMenu;
+panel.oncancel = e => { e.preventDefault(); closeMenu(); };
+exitGame.onclick = () => {
+  closeMenu();
+  UI.menu();
+};
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !shop.open && !panel.open && !e.repeat) {
+    e.preventDefault();
+    openMenu();
+  }
+});
+for (const name of ['music','effects']) {
+  const slider = document.getElementById(name);
+  const output = document.getElementById(name+'Value');
+  const key = 'lantern.volume.' + name;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null && Number.isFinite(Number(saved))) Sound.levels[name] = clamp(Number(saved),0,100);
+  } catch {}
+  slider.value = Sound.levels[name];
+  output.textContent = slider.value+'%';
+  slider.oninput = () => {
+    Sound.levels[name] = slider.valueAsNumber;
+    output.textContent = slider.value+'%';
+    if (!Sound.enabled) Sound.toggle();
+    Sound.start();
+    if (Sound.channels) Sound.channels[name].gain.setTargetAtTime(slider.valueAsNumber/100,Sound.audio.currentTime,.015);
+    try { localStorage.setItem(key,slider.value); } catch {}
+  };
+  slider.onchange = () => {
+    if (name === 'effects') Sound.hit('firefly');
+    else if (G.mode !== 'play' && G.mode !== 'lesson') Sound.music();
+  };
+}
+
+Input.init(); addEventListener('resize', resize); resize(); UI.menu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
